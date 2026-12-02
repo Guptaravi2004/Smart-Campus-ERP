@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Classroom Roll Call | Smart Campus ERP</title>
+    <link rel="stylesheet" href="../Css_Pages/live-attendance.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="brand">
+            <div class="brand-badge">LIVE</div>
+            <div class="brand-text">
+                <h1>Mobile Roll-Call Register</h1>
+                <p>BCA 1st Sem (2027-28) | Java Programming</p>
+            </div>
+        </div>
+        <a href="teacher-dashboard.html" class="btn-back">Full Table</a>
+    </header>
+
+    <main class="mobile-container">
+
+        <!-- Active Class Info -->
+        <section class="session-bar">
+            <div>
+                <strong id="todayDateText">Date: Today</strong>
+                <span>Faculty: Prof. Alok Tiwari</span>
+            </div>
+            <span class="live-pill">Register Mode</span>
+        </section>
+
+        <!-- Progress Indicator -->
+        <section class="progress-wrap">
+            <div class="progress-text">
+                <span id="stepCounter">Roll 1 of 5</span>
+                <span id="markedCounter">0 / 5 Marked</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </section>
+
+        <!-- Quick Roll Number Jump Strip -->
+        <section class="roll-strip" id="rollStrip"></section>
+
+        <!-- Big Mobile Roll-Call Card -->
+        <section class="roll-card">
+            <div class="roll-number-tag" id="cardId">2027BCA001</div>
+            <div class="student-avatar" id="cardAvatar">AV</div>
+            <h2 id="cardName">Aarav Verma</h2>
+            <p class="student-meta" id="cardMeta">Batch: 2027-28 | Overall Attendance: 88.5%</p>
+
+            <div class="current-badge" id="cardStatus">Not Marked Yet</div>
+
+            <div class="tap-actions">
+                <button type="button" class="btn-tap btn-present" onclick="markStudent('Present')">PRESENT (P)</button>
+                <button type="button" class="btn-tap btn-absent" onclick="markStudent('Absent')">ABSENT (A)</button>
+            </div>
+
+            <div class="nav-arrows">
+                <button type="button" class="btn-nav" onclick="prevStudent()">&larr; Previous Roll</button>
+                <button type="button" class="btn-nav" onclick="nextStudent()">Skip / Next &rarr;</button>
+            </div>
+        </section>
+
+        <!-- Live Register Summary List -->
+        <section class="register-list">
+            <h3>Live Classroom Register Sheet (Tap any row to edit)</h3>
+            <div id="registerRows"></div>
+        </section>
+
+    </main>
+
+    <!-- Fixed Bottom Submit Bar -->
+    <div class="bottom-bar">
+        <div class="live-counts">
+            <span class="c-green">Present: <strong id="bottomPresent">0</strong></span>
+            <span class="c-red">Absent: <strong id="bottomAbsent">0</strong></span>
+        </div>
+        <button type="button" class="btn-submit-reg" onclick="submitFinalRegister()">Submit Register</button>
+    </div>
+
+    <script>
+        const students = [
+            { roll: '01', id: '2027BCA001', name: 'Aarav Verma', initials: 'AV', avg: '88.5%', status: 'Pending' },
+            { roll: '02', id: '2027BCA002', name: 'Priya Singh', initials: 'PS', avg: '92.0%', status: 'Pending' },
+            { roll: '03', id: '2027BCA003', name: 'Rohan Mishra', initials: 'RM', avg: '71.4%', status: 'Pending' },
+            { roll: '04', id: '2027BCA004', name: 'Ananya Sharma', initials: 'AS', avg: '85.0%', status: 'Pending' },
+            { roll: '05', id: '2027BCA005', name: 'Vikram Yadav', initials: 'VY', avg: '79.2%', status: 'Pending' }
+        ];
+
+        let currentIndex = 0;
+
+        document.getElementById('todayDateText').innerText = 'Date: ' + new Date().toLocaleDateString('en-IN');
+
+        function renderUI() {
+            const s = students[currentIndex];
+            document.getElementById('cardId').innerText = s.id;
+            document.getElementById('cardAvatar').innerText = s.initials;
+            document.getElementById('cardName').innerText = s.name;
+            document.getElementById('cardMeta').innerText = `Batch: 2027-28 | Overall Attendance: ${s.avg}`;
+
+            const statusEl = document.getElementById('cardStatus');
+            statusEl.className = 'current-badge';
+            if (s.status === 'Present') {
+                statusEl.innerText = 'Marked: PRESENT';
+                statusEl.classList.add('present');
+            } else if (s.status === 'Absent') {
+                statusEl.innerText = 'Marked: ABSENT';
+                statusEl.classList.add('absent');
+            } else {
+                statusEl.innerText = 'Waiting for Roll Call...';
+            }
+
+            // Update Progress
+            const markedCount = students.filter(st => st.status !== 'Pending').length;
+            document.getElementById('stepCounter').innerText = `Roll ${currentIndex + 1} of ${students.length}`;
+            document.getElementById('markedCounter').innerText = `${markedCount} / ${students.length} Marked`;
+            document.getElementById('progressBar').style.width = `${((currentIndex + 1) / students.length) * 100}%`;
+
+            // Update Bottom Counts
+            const pCount = students.filter(st => st.status === 'Present').length;
+            const aCount = students.filter(st => st.status === 'Absent').length;
+            document.getElementById('bottomPresent').innerText = pCount;
+            document.getElementById('bottomAbsent').innerText = aCount;
+
+            // Render Top Roll Chips
+            const strip = document.getElementById('rollStrip');
+            strip.innerHTML = students.map((st, idx) => {
+                let cls = 'roll-chip';
+                if (idx === currentIndex) cls += ' active';
+                if (st.status === 'Present') cls += ' marked-present';
+                if (st.status === 'Absent') cls += ' marked-absent';
+                return `<button type="button" class="${cls}" onclick="jumpTo(${idx})">${st.roll}</button>`;
+            }).join('');
+
+            // Render Register Rows
+            const regBox = document.getElementById('registerRows');
+            regBox.innerHTML = students.map((st, idx) => {
+                let stClass = st.status === 'Present' ? 'st-present' : (st.status === 'Absent' ? 'st-absent' : 'st-pending');
+                return `
+                    <div class="reg-row" onclick="jumpTo(${idx})">
+                        <span><strong>${st.roll}.</strong> ${st.name} (${st.id})</span>
+                        <span class="reg-status ${stClass}">${st.status.toUpperCase()}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function markStudent(status) {
+            students[currentIndex].status = status;
+            if (currentIndex < students.length - 1) {
+                currentIndex++;
+            }
+            renderUI();
+        }
+
+        function prevStudent() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderUI();
+            }
+        }
+
+        function nextStudent() {
+            if (currentIndex < students.length - 1) {
+                currentIndex++;
+                renderUI();
+            }
+        }
+
+        function jumpTo(index) {
+            currentIndex = index;
+            renderUI();
+        }
+
+        function submitFinalRegister() {
+            const pending = students.filter(st => st.status === 'Pending').length;
+            if (pending > 0) {
+                if (!confirm(`${pending} student(s) are still unmarked. Submit register anyway?`)) return;
+            }
+            alert('Classroom Live Attendance Register Submitted Successfully!');
+        }
+
+        renderUI();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Admin Dashboard | Smart Campus ERP</title>
+    <link rel="stylesheet" href="../Css_Pages/admin-dashboard.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="brand">
+            <div class="brand-badge">JC-ERP</div>
+            <div class="brand-text">
+                <h1>Master Admin Control Panel</h1>
+                <p>Jagran College of Arts, Science & Commerce</p>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span class="admin-badge">Logged in: ADMIN01 (Full Access)</span>
+            <a href="index.html" class="btn-logout">Logout</a>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+
+        <!-- Summary Stats -->
+        <section class="stats-grid">
+            <div class="stat-card highlight">
+                <span>2027-28 Batch Students</span>
+                <h2 id="studentCount">120</h2>
+            </div>
+            <div class="stat-card">
+                <span>Active Faculty (Teachers)</span>
+                <h2 id="teacherCount">18</h2>
+            </div>
+            <div class="stat-card">
+                <span>Departments</span>
+                <h2>04</h2>
+            </div>
+            <div class="stat-card">
+                <span>Master Privileges</span>
+                <h2>Full Edit</h2>
+            </div>
+        </section>
+
+        <!-- Main Workspace -->
+        <section class="workspace-grid">
+
+            <!-- Left Panel: Excel Bulk Student Admission -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>Bulk Student Admission (Excel Upload)</h3>
+                    <span class="tag">Master Admin Only</span>
+                </div>
+
+                <form id="bulkExcelForm" onsubmit="simulateExcelUpload(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Academic Batch</label>
+                            <select id="batchSelect" required>
+                                <option value="2027-28">2027-28 (New Session)</option>
+                                <option value="2026-27">2026-27</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Course / Program</label>
+                            <select id="courseSelect" required>
+                                <option value="BCA">BCA (Bachelor of Computer Applications)</option>
+                                <option value="BBA">BBA</option>
+                                <option value="BCOM">B.Com</option>
+                                <option value="BSC">B.Sc</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="upload-zone">
+                        <h4>Upload Student Admission Excel / CSV File</h4>
+                        <p>System will automatically assign sequential College IDs & create student login accounts</p>
+                        <input type="file" id="excelFile" class="file-input" accept=".csv, .xlsx, .xls" required>
+                    </div>
+
+                    <div class="excel-guide">
+                        <span><strong>Required Excel Columns:</strong> Full Name, Father Name, Email, Phone</span>
+                        <button type="button" class="btn-sample" onclick="downloadSampleCSV()">Download Sample Excel</button>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Upload Excel & Auto-Generate Student IDs</button>
+                </form>
+            </div>
+
+            <!-- Right Panel: Add Teacher -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>Add New Faculty / Teacher</h3>
+                    <span class="tag">Create Teacher ID</span>
+                </div>
+
+                <form id="addTeacherForm" onsubmit="simulateAddTeacher(event)">
+                    <div class="form-group">
+                        <label>Teacher Full Name</label>
+                        <input type="text" id="tName" placeholder="e.g., Prof. Rajesh Sharma" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Department</label>
+                            <select id="tDept" required>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Management">Management</option>
+                                <option value="Commerce">Commerce</option>
+                                <option value="Mathematics">Mathematics</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Assigned Subject</label>
+                            <input type="text" id="tSubject" placeholder="e.g., Java Programming" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Teacher Login ID</label>
+                            <input type="text" id="tId" value="TCH202719" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Initial Password</label>
+                            <input type="text" id="tPass" value="Teach@123" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Create Teacher Account</button>
+                </form>
+            </div>
+
+        </section>
+
+        <!-- Bottom Records Table with Master Correction Access -->
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Master Directory & Record Correction</h3>
+                <div class="directory-controls">
+                    <input type="text" id="directorySearch" class="search-input" placeholder="Search ID, Name or Subject..." onkeyup="filterDirectory()">
+                    <div class="table-tabs">
+                        <button class="tab-btn active" onclick="switchTable('students', this)">Students Directory</button>
+                        <button class="tab-btn" onclick="switchTable('teachers', this)">Teachers Directory</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Students Table -->
+            <div class="table-wrapper" id="studentsTableBox">
+                <table id="studentsTable">
+                    <thead>
+                        <tr>
+                            <th>Auto College ID</th>
+                            <th>Student Name</th>
+                            <th>Batch</th>
+                            <th>Course</th>
+                            <th>Phone</th>
+                            <th>Default Password</th>
+                            <th>Status</th>
+                            <th>Master Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody">
+                        <tr>
+                            <td><span class="id-pill">2027BCA001</span></td>
+                            <td>Aarav Verma</td>
+                            <td>2027-28</td>
+                            <td>BCA</td>
+                            <td>9876543210</td>
+                            <td>Stud@2027</td>
+                            <td><span class="status-active">Active</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button type="button" class="btn-edit" onclick="openStudentModal(this)">Edit / Correct</button>
+                                    <button type="button" class="btn-del" onclick="deleteRow(this)">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="id-pill">2027BCA002</span></td>
+                            <td>Priya Singh</td>
+                            <td>2027-28</td>
+                            <td>BCA</td>
+                            <td>9876543211</td>
+                            <td>Stud@2027</td>
+                            <td><span class="status-active">Active</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button type="button" class="btn-edit" onclick="openStudentModal(this)">Edit / Correct</button>
+                                    <button type="button" class="btn-del" onclick="deleteRow(this)">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="id-pill">2027BCA003</span></td>
+                            <td>Rohan Mishra</td>
+                            <td>2027-28</td>
+                            <td>BCA</td>
+                            <td>9876543212</td>
+                            <td>Stud@2027</td>
+                            <td><span class="status-active">Active</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button type="button" class="btn-edit" onclick="openStudentModal(this)">Edit / Correct</button>
+                                    <button type="button" class="btn-del" onclick="deleteRow(this)">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Teachers Table -->
+            <div class="table-wrapper" id="teachersTableBox" style="display: none;">
+                <table id="teachersTable">
+                    <thead>
+                        <tr>
+                            <th>Teacher ID</th>
+                            <th>Teacher Name</th>
+                            <th>Department</th>
+                            <th>Assigned Subject</th>
+                            <th>Status</th>
+                            <th>Master Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teacherTableBody">
+                        <tr>
+                            <td><span class="id-pill">TCH202701</span></td>
+                            <td>Prof. Alok Tiwari</td>
+                            <td>Computer Science</td>
+                            <td>Java & Web Tech</td>
+                            <td><span class="status-active">Active</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button type="button" class="btn-edit" onclick="openTeacherModal(this)">Edit / Correct</button>
+                                    <button type="button" class="btn-del" onclick="deleteRow(this)">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="id-pill">TCH202702</span></td>
+                            <td>Dr. Neha Gupta</td>
+                            <td>Computer Science</td>
+                            <td>Computer Networks</td>
+                            <td><span class="status-active">Active</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button type="button" class="btn-edit" onclick="openTeacherModal(this)">Edit / Correct</button>
+                                    <button type="button" class="btn-del" onclick="deleteRow(this)">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Student Name & Record Correction Modal -->
+    <div class="modal-overlay" id="studentEditModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Student Name & Record Correction</h3>
+                <span class="tag">Master Override</span>
+            </div>
+            <form onsubmit="saveStudentCorrection(event)">
+                <div class="form-group">
+                    <label>College ID (Read Only)</label>
+                    <input type="text" id="editStudId" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Corrected Student Full Name</label>
+                    <input type="text" id="editStudName" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Course</label>
+                        <select id="editStudCourse">
+                            <option value="BCA">BCA</option>
+                            <option value="BBA">BBA</option>
+                            <option value="B.Com">B.Com</option>
+                            <option value="B.Sc">B.Sc</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" id="editStudPhone" maxlength="10" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Reset Password</label>
+                    <input type="text" id="editStudPass" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary">Save Student Correction</button>
+                    <button type="button" class="btn-cancel" onclick="closeModal('studentEditModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Teacher Name & Subject Correction Modal -->
+    <div class="modal-overlay" id="teacherEditModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Teacher Name & Profile Correction</h3>
+                <span class="tag">Master Override</span>
+            </div>
+            <form onsubmit="saveTeacherCorrection(event)">
+                <div class="form-group">
+                    <label>Teacher ID (Read Only)</label>
+                    <input type="text" id="editTeachId" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Corrected Teacher Full Name</label>
+                    <input type="text" id="editTeachName" required>
+                </div>
+                <div class="form-group">
+                    <label>Department</label>
+                    <select id="editTeachDept">
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Management">Management</option>
+                        <option value="Commerce">Commerce</option>
+                        <option value="Mathematics">Mathematics</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Assigned Subject</label>
+                    <input type="text" id="editTeachSub" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary">Save Teacher Correction</button>
+                    <button type="button" class="btn-cancel" onclick="closeModal('teacherEditModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        Developed by <span>Group B2</span> | BCA 5th Semester Minor Project | Jagran College of Arts, Science & Commerce
+    </footer>
+
+    <script>
+        let activeTab = 'students';
+        let currentEditingRow = null;
+
+        function switchTable(type, btn) {
+            activeTab = type;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('studentsTableBox').style.display = (type === 'students') ? 'block' : 'none';
+            document.getElementById('teachersTableBox').style.display = (type === 'teachers') ? 'block' : 'none';
+            filterDirectory();
+        }
+
+        function filterDirectory() {
+            const q = document.getElementById('directorySearch').value.toLowerCase();
+            const tableId = (activeTab === 'students') ? 'studentTableBody' : 'teacherTableBody';
+            document.querySelectorAll(`#${tableId} tr`).forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(q) ? '' : 'none';
+            });
+        }
+
+        function openStudentModal(btn) {
+            currentEditingRow = btn.closest('tr');
+            document.getElementById('editStudId').value = currentEditingRow.cells[0].innerText.trim();
+            document.getElementById('editStudName').value = currentEditingRow.cells[1].innerText.trim();
+            document.getElementById('editStudCourse').value = currentEditingRow.cells[3].innerText.trim();
+            document.getElementById('editStudPhone').value = currentEditingRow.cells[4].innerText.trim();
+            document.getElementById('editStudPass').value = currentEditingRow.cells[5].innerText.trim();
+            document.getElementById('studentEditModal').style.display = 'flex';
+        }
+
+        function saveStudentCorrection(e) {
+            e.preventDefault();
+            if (!currentEditingRow) return;
+            currentEditingRow.cells[1].innerText = document.getElementById('editStudName').value;
+            currentEditingRow.cells[3].innerText = document.getElementById('editStudCourse').value;
+            currentEditingRow.cells[4].innerText = document.getElementById('editStudPhone').value;
+            currentEditingRow.cells[5].innerText = document.getElementById('editStudPass').value;
+            closeModal('studentEditModal');
+            alert('Student details updated successfully!');
+        }
+
+        function openTeacherModal(btn) {
+            currentEditingRow = btn.closest('tr');
+            document.getElementById('editTeachId').value = currentEditingRow.cells[0].innerText.trim();
+            document.getElementById('editTeachName').value = currentEditingRow.cells[1].innerText.trim();
+            document.getElementById('editTeachDept').value = currentEditingRow.cells[2].innerText.trim();
+            document.getElementById('editTeachSub').value = currentEditingRow.cells[3].innerText.trim();
+            document.getElementById('teacherEditModal').style.display = 'flex';
+        }
+
+        function saveTeacherCorrection(e) {
+            e.preventDefault();
+            if (!currentEditingRow) return;
+            currentEditingRow.cells[1].innerText = document.getElementById('editTeachName').value;
+            currentEditingRow.cells[2].innerText = document.getElementById('editTeachDept').value;
+            currentEditingRow.cells[3].innerText = document.getElementById('editTeachSub').value;
+            closeModal('teacherEditModal');
+            alert('Teacher details updated successfully!');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            currentEditingRow = null;
+        }
+
+        function deleteRow(btn) {
+            if (confirm('Are you sure you want to permanently remove this record?')) {
+                btn.closest('tr').remove();
+            }
+        }
+
+        function downloadSampleCSV() {
+            const csvContent = "Full Name,Father Name,Email,Phone\nAnanya Sharma,Rakesh Sharma,ananya@gmail.com,9811223344\nVikram Yadav,Suresh Yadav,vikram@gmail.com,9811223355";
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '2027-28_Student_Admission_Template.csv';
+            a.click();
+        }
+
+        function simulateExcelUpload(event) {
+            event.preventDefault();
+            const course = document.getElementById('courseSelect').value;
+            const tbody = document.getElementById('studentTableBody');
+            const newRows = `
+                <tr>
+                    <td><span class="id-pill">2027${course}004</span></td>
+                    <td>Ananya Sharma</td>
+                    <td>2027-28</td>
+                    <td>${course}</td>
+                    <td>9811223344</td>
+                    <td>Stud@2027</td>
+                    <td><span class="status-active">Active</span></td>
+                    <td>
+                        <div class="action-btns">
+                            <button type="button" class="btn-edit" onclick="openStudentModal(this)">Edit / Correct</button>
+                            <button type="button" class="btn-del" onclick="deleteRow(this)">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td><span class="id-pill">2027${course}005</span></td>
+                    <td>Vikram Yadav</td>
+                    <td>2027-28</td>
+                    <td>${course}</td>
+                    <td>9811223355</td>
+                    <td>Stud@2027</td>
+                    <td><span class="status-active">Active</span></td>
+                    <td>
+                        <div class="action-btns">
+                            <button type="button" class="btn-edit" onclick="openStudentModal(this)">Edit / Correct</button>
+                            <button type="button" class="btn-del" onclick="deleteRow(this)">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            tbody.insertAdjacentHTML('afterbegin', newRows);
+            document.getElementById('studentCount').innerText = '122';
+            alert('Excel Imported! Auto College IDs & Student Accounts Generated.');
+        }
+
+        function simulateAddTeacher(event) {
+            event.preventDefault();
+            const id = document.getElementById('tId').value;
+            const name = document.getElementById('tName').value;
+            const dept = document.getElementById('tDept').value;
+            const sub = document.getElementById('tSubject').value;
+
+            const row = `
+                <tr>
+                    <td><span class="id-pill">${id}</span></td>
+                    <td>${name}</td>
+                    <td>${dept}</td>
+                    <td>${sub}</td>
+                    <td><span class="status-active">Active</span></td>
+                    <td>
+                        <div class="action-btns">
+                            <button type="button" class="btn-edit" onclick="openTeacherModal(this)">Edit / Correct</button>
+                            <button type="button" class="btn-del" onclick="deleteRow(this)">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            document.getElementById('teacherTableBody').insertAdjacentHTML('afterbegin', row);
+            document.getElementById('teacherCount').innerText = '19';
+            alert('Teacher Account Created Successfully!');
+            document.getElementById('addTeacherForm').reset();
+        }
+    </script>
+
+</body>
+</html>

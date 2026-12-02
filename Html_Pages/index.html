@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Campus ERP | Jagran College</title>
+    <link rel="stylesheet" href="../Css_Pages/index.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="brand">
+            <div class="brand-badge">JC-ERP</div>
+            <div class="brand-text">
+                <h1>Smart Campus Management System</h1>
+                <p>Jagran College of Arts, Science & Commerce</p>
+            </div>
+        </div>
+        <div class="nav-status">Academic Session: 2027-28 Ready</div>
+    </header>
+
+    <main class="main-wrapper">
+        <section class="hero-section">
+            <h2>Centralized Student Admission & <span>Attendance Analytics</span> Portal</h2>
+            <p class="hero-desc">
+                A unified academic management platform designed for seamless bulk batch admissions, automated student ID generation, real-time classroom attendance tracking, and bank-statement style visual attendance reports.
+            </p>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3><span class="dot"></span> Bulk Batch Admission</h3>
+                    <p>Onboard entire 2027-28 student batches in one click with automatic College ID & account generation.</p>
+                </div>
+                <div class="feature-card">
+                    <h3><span class="dot"></span> Master Admin Control</h3>
+                    <p>Centralized authority to create faculty credentials, assign subjects, and manage department records.</p>
+                </div>
+                <div class="feature-card">
+                    <h3><span class="dot"></span> Smart Attendance & Excel</h3>
+                    <p>Faculty can mark daily class attendance and export complete class sheets directly to Excel (.csv).</p>
+                </div>
+                <div class="feature-card">
+                    <h3><span class="dot"></span> Bank-Style Statement</h3>
+                    <p>View individual student attendance graphs with date-range filters and downloadable PDF statements.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="login-card">
+            <div class="login-header">
+                <h3>Portal Sign In</h3>
+                <p>Select your role to access your dashboard</p>
+            </div>
+
+            <div class="role-tabs">
+                <button type="button" class="role-tab active" onclick="selectRole('admin', this)">Master Admin</button>
+                <button type="button" class="role-tab" onclick="selectRole('teacher', this)">Teacher</button>
+                <button type="button" class="role-tab" onclick="selectRole('student', this)">Student</button>
+            </div>
+
+            <form id="loginForm" onsubmit="handlePreviewLogin(event)">
+                <input type="hidden" id="selectedRole" name="role" value="admin">
+
+                <div class="form-group">
+                    <label id="idLabel">Admin Login ID</label>
+                    <input type="text" id="loginId" name="login_id" placeholder="e.g., ADMIN01" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                </div>
+
+                <div class="form-options">
+                    <label class="remember-label">
+                        <input type="checkbox" checked> Keep me signed in
+                    </label>
+                    <span>Need help? Contact IT Cell</span>
+                </div>
+
+                <button type="submit" class="btn-primary" id="loginBtn">Sign In as Master Admin</button>
+            </form>
+
+            <div class="login-note">
+                New 2027-28 batch students can log in using the auto-generated College ID issued at admission.
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        Developed by <span>Group B2</span> | BCA 5th Semester Minor Project | Jagran College of Arts, Science & Commerce
+    </footer>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedUser = JSON.parse(localStorage.getItem('jc_erp_persistent_user'));
+            if (savedUser && savedUser.role === 'teacher') {
+                window.location.href = 'teacher-dashboard.html';
+            }
+        });
+
+        function selectRole(role, btnElement) {
+            document.querySelectorAll('.role-tab').forEach(tab => tab.classList.remove('active'));
+            btnElement.classList.add('active');
+            document.getElementById('selectedRole').value = role;
+
+            const idLabel = document.getElementById('idLabel');
+            const loginId = document.getElementById('loginId');
+            const loginBtn = document.getElementById('loginBtn');
+
+            if (role === 'admin') {
+                idLabel.innerText = 'Admin Login ID';
+                loginId.placeholder = 'e.g., ADMIN01';
+                loginBtn.innerText = 'Sign In as Master Admin';
+            } else if (role === 'teacher') {
+                idLabel.innerText = 'Teacher ID';
+                loginId.placeholder = 'e.g., TCH202701';
+                loginBtn.innerText = 'Sign In as Teacher';
+            } else {
+                idLabel.innerText = 'Student College ID';
+                loginId.placeholder = 'e.g., 2027BCA001';
+                loginBtn.innerText = 'Sign In as Student';
+            }
+        }
+
+        function handlePreviewLogin(event) {
+            event.preventDefault();
+            const role = document.getElementById('selectedRole').value;
+            const loginId = document.getElementById('loginId').value.trim();
+
+            if (role === 'teacher') {
+                localStorage.setItem('jc_erp_persistent_user', JSON.stringify({
+                    role: 'teacher',
+                    id: loginId || 'TCH202701'
+                }));
+                window.location.href = 'teacher-dashboard.html';
+            } else if (role === 'admin') {
+                window.location.href = 'admin-dashboard.html';
+            } else {
+                window.location.href = 'student-portal.html';
+            }
+        }
+    </script>
+
+</body>
+</html>

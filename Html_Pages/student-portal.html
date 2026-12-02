@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal | Smart Campus ERP</title>
+    <link rel="stylesheet" href="../Css_Pages/student-portal.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="brand">
+            <div class="brand-badge">JC-ERP</div>
+            <div class="brand-text">
+                <h1>Student Academic & Attendance Portal</h1>
+                <p>Jagran College of Arts, Science & Commerce</p>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span class="student-badge">ID: 2027BCA001</span>
+            <a href="index.html" class="btn-logout">Logout</a>
+        </div>
+    </header>
+
+    <main class="portal-container">
+
+        <!-- Left Sidebar: Digital Student ID & Profile -->
+        <aside class="profile-card">
+            <div class="profile-banner">
+                <div class="avatar-circle">AV</div>
+                <h2>Aarav Verma</h2>
+                <span class="id-tag">College ID: 2027BCA001</span>
+            </div>
+
+            <div class="profile-details">
+                <div class="detail-row">
+                    <span>Academic Batch</span>
+                    <strong>2027-28 (Auto-Allotted)</strong>
+                </div>
+                <div class="detail-row">
+                    <span>Program & Semester</span>
+                    <strong>BCA - 1st Semester</strong>
+                </div>
+                <div class="detail-row">
+                    <span>Father's Name</span>
+                    <strong>Mr. Rajesh Verma</strong>
+                </div>
+                <div class="detail-row">
+                    <span>Registered Email</span>
+                    <strong>aarav.verma27@gmail.com</strong>
+                </div>
+                <div class="detail-row">
+                    <span>Mobile Number</span>
+                    <strong>+91 9876543210</strong>
+                </div>
+                <div class="detail-row">
+                    <span>Account Status</span>
+                    <strong style="color:#16a34a;">Active & Verified</strong>
+                </div>
+
+                <button type="button" class="btn-pass" onclick="openModal()">Change Login Password</button>
+            </div>
+        </aside>
+
+        <!-- Right Main Content: Analytics & Statement -->
+        <div class="main-content">
+
+            <!-- Attendance Summary Cards -->
+            <section class="kpi-grid">
+                <div class="kpi-card">
+                    <span>Total Lectures</span>
+                    <h3 class="text-blue">40</h3>
+                </div>
+                <div class="kpi-card">
+                    <span>Attended (Present)</span>
+                    <h3 class="text-green">35</h3>
+                </div>
+                <div class="kpi-card">
+                    <span>Missed (Absent)</span>
+                    <h3 class="text-red">05</h3>
+                </div>
+                <div class="kpi-card">
+                    <span>Overall Standing</span>
+                    <h3 class="text-green">87.5%</h3>
+                </div>
+            </section>
+
+            <!-- Analytics Graphs -->
+            <section class="charts-grid">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Attendance Ratio</h3>
+                    </div>
+                    <div class="canvas-holder">
+                        <canvas id="studentDonutChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Subject-Wise Attendance (%)</h3>
+                    </div>
+                    <div class="canvas-holder">
+                        <canvas id="studentBarChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Attendance Statement Ledger -->
+            <section class="panel">
+                <div class="panel-header">
+                    <h3>My Attendance Statement (Recent Records)</h3>
+                    <button type="button" class="btn-pdf" onclick="window.print()">Download My PDF Statement</button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Subject</th>
+                                <th>Faculty</th>
+                                <th>Status</th>
+                                <th>Running %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>11-Aug-2027</td>
+                                <td>Java Programming</td>
+                                <td>Prof. Alok Tiwari</td>
+                                <td><span class="badge-present">PRESENT</span></td>
+                                <td>87.5%</td>
+                            </tr>
+                            <tr>
+                                <td>10-Aug-2027</td>
+                                <td>Numerical Methods</td>
+                                <td>Prof. R.K. Verma</td>
+                                <td><span class="badge-present">PRESENT</span></td>
+                                <td>85.7%</td>
+                            </tr>
+                            <tr>
+                                <td>09-Aug-2027</td>
+                                <td>Computer Networks</td>
+                                <td>Dr. Neha Gupta</td>
+                                <td><span class="badge-present">PRESENT</span></td>
+                                <td>83.3%</td>
+                            </tr>
+                            <tr>
+                                <td>06-Aug-2027</td>
+                                <td>Java Programming</td>
+                                <td>Prof. Alok Tiwari</td>
+                                <td><span class="badge-absent">ABSENT</span></td>
+                                <td>80.0%</td>
+                            </tr>
+                            <tr>
+                                <td>05-Aug-2027</td>
+                                <td>Computer Networks</td>
+                                <td>Dr. Neha Gupta</td>
+                                <td><span class="badge-present">PRESENT</span></td>
+                                <td>100.0%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- Password Update Modal -->
+    <div class="modal-overlay" id="passModal">
+        <div class="modal-box">
+            <h3>Update Account Password</h3>
+            <form onsubmit="updatePassword(event)">
+                <div class="form-group">
+                    <label>Current Password</label>
+                    <input type="password" required>
+                </div>
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-save">Save Password</button>
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        Developed by <span>Group B2</span> | BCA 5th Semester Minor Project | Jagran College of Arts, Science & Commerce
+    </footer>
+
+    <script>
+        function openModal() {
+            document.getElementById('passModal').style.display = 'flex';
+        }
+        function closeModal() {
+            document.getElementById('passModal').style.display = 'none';
+        }
+        function updatePassword(e) {
+            e.preventDefault();
+            alert('Password updated successfully!');
+            closeModal();
+        }
+
+        new Chart(document.getElementById('studentDonutChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Present (35)', 'Absent (5)'],
+                datasets: [{
+                    data: [35, 5],
+                    backgroundColor: ['#16a34a', '#ef4444'],
+                    borderWidth: 0
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        new Chart(document.getElementById('studentBarChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Java', 'Networks', 'Numerical Methods', 'OS'],
+                datasets: [{
+                    label: 'Attendance %',
+                    data: [90, 88, 82, 90],
+                    backgroundColor: '#2563eb',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, max: 100 } }
+            }
+        });
+    </script>
+
+</body>
+</html>

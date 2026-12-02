@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Attendance Dashboard | Smart Campus ERP</title>
+    <link rel="stylesheet" href="../Css_Pages/teacher-dashboard.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="brand">
+            <div class="brand-badge">JC-ERP</div>
+            <div class="brand-text">
+                <h1>Faculty Attendance & Analytics Panel</h1>
+                <p>Jagran College of Arts, Science & Commerce</p>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span class="teacher-badge" id="teacherDisplayBadge">Prof. Alok Tiwari (TCH202701)</span>
+            <a href="index.html" class="btn-logout" onclick="logoutTeacher()">Logout</a>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="control-panel">
+            <div class="form-group">
+                <label>Batch Session</label>
+                <select id="batchFilter">
+                    <option value="2027-28">2027-28 Batch</option>
+                    <option value="2026-27">2026-27 Batch</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Course & Semester</label>
+                <select id="courseFilter">
+                    <option value="BCA-1">BCA - 1st Semester</option>
+                    <option value="BCA-3">BCA - 3rd Semester</option>
+                    <option value="BCA-5">BCA - 5th Semester</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Subject</label>
+                <select id="subjectFilter">
+                    <option value="Java Programming">Java Programming</option>
+                    <option value="Computer Networks">Computer Networks</option>
+                    <option value="Numerical Methods">Numerical Methods</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Attendance Date</label>
+                <input type="date" id="attDate">
+            </div>
+            <button type="button" class="btn-excel" onclick="exportClassExcel()">Download Class Excel (.csv)</button>
+        </section>
+
+        <section class="summary-strip">
+            <div class="summary-box">
+                <span>Total Class Strength</span>
+                <h3 class="text-blue" id="totalStudents">05</h3>
+            </div>
+            <div class="summary-box">
+                <span>Present Today</span>
+                <h3 class="text-green" id="presentCount">04</h3>
+            </div>
+            <div class="summary-box">
+                <span>Absent Today</span>
+                <h3 class="text-red" id="absentCount">01</h3>
+            </div>
+            <div class="summary-box">
+                <span>Today's Attendance %</span>
+                <h3 id="attPercent">80%</h3>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h2>Daily Attendance Register</h2>
+                <div class="header-actions">
+                    <input type="text" id="studentSearch" class="search-box" placeholder="Search ID or Student Name..." onkeyup="filterStudents()">
+                    <button type="button" class="btn-outline" onclick="markAll('Present')">Mark All Present</button>
+                    <button type="button" class="btn-outline" onclick="markAll('Absent')">Mark All Absent</button>
+                    <a href="live-attendance.html" class="btn-statement">Mobile Live Roll-Call</a>
+                </div>
+            </div>
+
+            <form onsubmit="saveAttendance(event)">
+                <div class="table-wrapper">
+                    <table id="attendanceTable">
+                        <thead>
+                            <tr>
+                                <th>College ID</th>
+                                <th>Student Name</th>
+                                <th>Overall %</th>
+                                <th>Mark Today's Status</th>
+                                <th>Individual Report</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="id-pill">2027BCA001</span></td>
+                                <td>Aarav Verma</td>
+                                <td>88.5%</td>
+                                <td>
+                                    <div class="att-toggle">
+                                        <label class="radio-label present">
+                                            <input type="radio" name="att_1" value="Present" checked onchange="updateCounts()"> <span>Present</span>
+                                        </label>
+                                        <label class="radio-label absent">
+                                            <input type="radio" name="att_1" value="Absent" onchange="updateCounts()"> <span>Absent</span>
+                                        </label>
+                                    </div>
+                                </td>
+                                <td><a href="student-statement.html?id=2027BCA001" class="btn-statement">Statement & Graph</a></td>
+                            </tr>
+                            <tr>
+                                <td><span class="id-pill">2027BCA002</span></td>
+                                <td>Priya Singh</td>
+                                <td>92.0%</td>
+                                <td>
+                                    <div class="att-toggle">
+                                        <label class="radio-label present">
+                                            <input type="radio" name="att_2" value="Present" checked onchange="updateCounts()"> <span>Present</span>
+                                        </label>
+                                        <label class="radio-label absent">
+                                            <input type="radio" name="att_2" value="Absent" onchange="updateCounts()"> <span>Absent</span>
+                                        </label>
+                                    </div>
+                                </td>
+                                <td><a href="student-statement.html?id=2027BCA002" class="btn-statement">Statement & Graph</a></td>
+                            </tr>
+                            <tr>
+                                <td><span class="id-pill">2027BCA003</span></td>
+                                <td>Rohan Mishra</td>
+                                <td>71.4%</td>
+                                <td>
+                                    <div class="att-toggle">
+                                        <label class="radio-label present">
+                                            <input type="radio" name="att_3" value="Present" onchange="updateCounts()"> <span>Present</span>
+                                        </label>
+                                        <label class="radio-label absent">
+                                            <input type="radio" name="att_3" value="Absent" checked onchange="updateCounts()"> <span>Absent</span>
+                                        </label>
+                                    </div>
+                                </td>
+                                <td><a href="student-statement.html?id=2027BCA003" class="btn-statement">Statement & Graph</a></td>
+                            </tr>
+                            <tr>
+                                <td><span class="id-pill">2027BCA004</span></td>
+                                <td>Ananya Sharma</td>
+                                <td>85.0%</td>
+                                <td>
+                                    <div class="att-toggle">
+                                        <label class="radio-label present">
+                                            <input type="radio" name="att_4" value="Present" checked onchange="updateCounts()"> <span>Present</span>
+                                        </label>
+                                        <label class="radio-label absent">
+                                            <input type="radio" name="att_4" value="Absent" onchange="updateCounts()"> <span>Absent</span>
+                                        </label>
+                                    </div>
+                                </td>
+                                <td><a href="student-statement.html?id=2027BCA004" class="btn-statement">Statement & Graph</a></td>
+                            </tr>
+                            <tr>
+                                <td><span class="id-pill">2027BCA005</span></td>
+                                <td>Vikram Yadav</td>
+                                <td>79.2%</td>
+                                <td>
+                                    <div class="att-toggle">
+                                        <label class="radio-label present">
+                                            <input type="radio" name="att_5" value="Present" checked onchange="updateCounts()"> <span>Present</span>
+                                        </label>
+                                        <label class="radio-label absent">
+                                            <input type="radio" name="att_5" value="Absent" onchange="updateCounts()"> <span>Absent</span>
+                                        </label>
+                                    </div>
+                                </td>
+                                <td><a href="student-statement.html?id=2027BCA005" class="btn-statement">Statement & Graph</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="submit-bar">
+                    <button type="submit" class="btn-primary">Submit Today's Attendance</button>
+                </div>
+            </form>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        Developed by <span>Group B2</span> | BCA 5th Semester Minor Project | Jagran College of Arts, Science & Commerce
+    </footer>
+
+    <script>
+        const activeTeacher = JSON.parse(localStorage.getItem('jc_erp_persistent_user'));
+        if (!activeTeacher || activeTeacher.role !== 'teacher') {
+            window.location.href = 'index.html';
+        } else {
+            document.getElementById('teacherDisplayBadge').innerText = `Logged in: ${activeTeacher.id}`;
+        }
+
+        function logoutTeacher() {
+            localStorage.removeItem('jc_erp_persistent_user');
+        }
+
+        document.getElementById('attDate').valueAsDate = new Date();
+
+        function updateCounts() {
+            const rows = document.querySelectorAll('#attendanceTable tbody tr');
+            let present = 0;
+            rows.forEach((row, index) => {
+                const checked = row.querySelector(`input[name="att_${index + 1}"]:checked`);
+                if (checked && checked.value === 'Present') present++;
+            });
+            const total = rows.length;
+            const absent = total - present;
+            const pct = Math.round((present / total) * 100);
+
+            document.getElementById('totalStudents').innerText = String(total).padStart(2, '0');
+            document.getElementById('presentCount').innerText = String(present).padStart(2, '0');
+            document.getElementById('absentCount').innerText = String(absent).padStart(2, '0');
+            document.getElementById('attPercent').innerText = pct + '%';
+        }
+
+        function markAll(status) {
+            document.querySelectorAll(`input[type="radio"][value="${status}"]`).forEach(radio => {
+                radio.checked = true;
+            });
+            updateCounts();
+        }
+
+        function filterStudents() {
+            const q = document.getElementById('studentSearch').value.toLowerCase();
+            document.querySelectorAll('#attendanceTable tbody tr').forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(q) ? '' : 'none';
+            });
+        }
+
+        function exportClassExcel() {
+            const subject = document.getElementById('subjectFilter').value;
+            const date = document.getElementById('attDate').value;
+            let csv = `College ID,Student Name,Subject,Date,Status\n`;
+
+            document.querySelectorAll('#attendanceTable tbody tr').forEach((row, index) => {
+                const id = row.cells[0].innerText.trim();
+                const name = row.cells[1].innerText.trim();
+                const status = row.querySelector(`input[name="att_${index + 1}"]:checked`).value;
+                csv += `${id},${name},${subject},${date},${status}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Class_Attendance_${subject}_${date}.csv`;
+            a.click();
+        }
+
+        function saveAttendance(event) {
+            event.preventDefault();
+            const subject = document.getElementById('subjectFilter').value;
+            const date = document.getElementById('attDate').value;
+            alert(`Attendance saved for ${subject} on ${date}!`);
+        }
+    </script>
+
+</body>
+</html>
